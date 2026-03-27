@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Calculadora de Valor de Jogador</title>
+<style>
+    body { font-family: Arial, sans-serif; margin: 40px; background: #f0f0f0; }
+    h1 { color: #333; }
+    label { display: block; margin-top: 10px; }
+    input, select { padding: 5px; margin-top: 5px; }
+    button { margin-top: 15px; padding: 10px 20px; cursor: pointer; }
+    #resultado { margin-top: 20px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>Calculadora de Valor de Jogador</h1>
+
+<label>Rating do Jogador (0-200):
+    <input type="number" id="rating" min="0" max="200">
+</label>
+
+<label>Posição:
+    <select id="role">
+        <option value="1">Goleiro</option>
+        <option value="2">Defensor</option>
+        <option value="3">Meia</option>
+        <option value="4">Atacante</option>
+    </select>
+</label>
+
+<label>Potencial (opcional, enter = mesmo que rating):
+    <input type="number" id="potential" min="0" max="200">
+</label>
+
+<button onclick="calcularValor()">Calcular Valor</button>
+
+<div id="resultado"></div>
+
+<script>
+function calcPlayerValue(player) {
+    const a = 3.4, b = 0.192;
+    const age = 27; // ou chama getPlayerAge(player) se tiver
+    const r = player.rating;
+    const pot = player.potential !== undefined ? player.potential : r;
+
+    const base = r <= 90
+        ? a * Math.exp(b * r)
+        : (a * Math.exp(b * 90)) * (1 + (r - 90) * 0.1);
+
+    const m_pot = 1 + Math.max(0, pot - r) / 80;
+
+    const m_idade =
+        age <= 20 ? 1.2 :
+        age <= 23 ? 1.1 :
+        age <= 27 ? 1 :
+        age <= 30 ? 0.95 :
+        age <= 33 ? 0.9 :
+        age <= 36 ? 0.8 :
+        age <= 39 ? 0.7 :
+        age <= 42 ? 0.6 : 0.6;
+
+    const m_pos = ({1: 0.8, 2: 0.9, 3: 1, 4: 1.1})[player.role] || 1;
+
+    return base * m_pot * m_idade * m_pos / 3000;
+}
+
+function calcularValor() {
+    const rating = parseInt(document.getElementById("rating").value);
+    const role = parseInt(document.getElementById("role").value);
+    const potentialInput = document.getElementById("potential").value;
+    const potential = potentialInput ? parseInt(potentialInput) : undefined;
+
+    if (isNaN(rating) || rating < 0 || rating > 200) {
+        alert("Digite um rating válido entre 0 e 200.");
+        return;
+    }
+
+    const player = { rating: rating, role: role };
+    if (potential !== undefined) player.potential = potential;
+
+    const valor = calcPlayerValue(player);
+    document.getElementById("resultado").innerText = `O valor do jogador é ${valor.toFixed(2)} Ð`;
+}
+</script>
+
+</body>
+</html>
